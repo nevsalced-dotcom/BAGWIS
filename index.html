@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preload" as="image" href="assets/ioas-youth-banner.webp" fetchpriority="high">
+  <meta name="description" content="BAGWIS — Bagyo Weather Information System, a storm monitoring and meteorological analysis platform developed by IOAS.">
+  <title>BAGWIS — Bagyo Weather Information System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin media="print" onload="this.media='all'">
+</head>
+<body>
+  <!-- IOAS opening sequence. The image is a user-provided IOAS banner. -->
+  <section class="intro phase-photo" id="intro" aria-label="BAGWIS opening sequence">
+    <div class="intro-photo" aria-hidden="true">
+      <img class="intro-image" src="assets/ioas-youth-banner.webp" alt="IOAS — Youth Members 2026 banner" fetchpriority="high" decoding="async">
+    </div>
+    <div class="intro-shade" aria-hidden="true"></div>
+    <div class="intro-copy">
+      <div class="intro-kicker">INDEPENDENT ORGANIZATION OF ATMOSPHERIC STUDIES</div>
+      <h1>
+        <span class="intro-line-one"><em>Studying</em> <strong>the skies,</strong></span>
+        <span class="intro-line-two"><strong>studying</strong> <em>how it works.</em></span>
+      </h1>
+      <p>One at a time, we help our fellow <strong>Filipinos.</strong></p>
+    </div>
+    <button class="skip-intro" id="skipIntro" type="button">Skip intro <span aria-hidden="true">↗</span></button>
+    <div class="intro-mosaic" id="introMosaic" aria-hidden="true"></div>
+  </section>
+
+  <div class="app-shell is-copyright-locked" id="appShell" inert aria-hidden="true">
+    <section id="overviewMap" class="map-canvas" aria-label="Interactive geographic map centered on the Philippines"></section>
+    <div class="map-wash" aria-hidden="true"></div>
+
+    <header class="toolbar-wrap">
+      <nav class="tool-pill" aria-label="BAGWIS tools">
+        <button class="tool-brand" type="button" data-page="overview" aria-label="BAGWIS home">
+          <span class="brand-symbol" aria-hidden="true">B</span>
+          <span class="brand-name">BAGWIS</span>
+          <span class="brand-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <button class="tool-button active" type="button" data-page="overview" aria-current="page"><span class="tool-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+        <button class="tool-button" type="button" data-page="cyclones"><span class="tool-icon" aria-hidden="true">◉</span><span>Cyclones</span></button>
+        <button class="tool-button" type="button" data-page="thunderstorms"><span class="tool-icon" aria-hidden="true">ϟ</span><span>Storm cells</span></button>
+        <button class="tool-button" type="button" data-page="radar"><span class="tool-icon" aria-hidden="true">◌</span><span>Radar</span></button>
+        <button class="tool-button" type="button" data-page="satellite"><span class="tool-icon" aria-hidden="true">◎</span><span>Satellite</span></button>
+        <button class="tool-button" type="button" data-page="analytics"><span class="tool-icon" aria-hidden="true">⌁</span><span>Analysis</span></button>
+        <button class="tool-button archive-tool" type="button" data-page="archive"><span class="tool-icon" aria-hidden="true">▤</span><span>Archive</span></button>
+        <button class="tool-button about-tool" type="button" data-page="about"><span class="tool-icon" aria-hidden="true">ⓘ</span><span>About</span></button>
+      </nav>
+    </header>
+
+    <div class="top-status">
+      <span class="status-mark" aria-hidden="true"></span>
+      <span>PARTIAL DATA CONNECTIVITY</span>
+      <span class="status-separator">/</span>
+      <span class="local-clock" id="localClock">--:--:-- PHT</span>
+    </div>
+
+    <div class="map-tools" role="group" aria-label="Map controls">
+      <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+      <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+      <span class="map-tools-divider" aria-hidden="true"></span>
+      <button id="resetMap" type="button" aria-label="Reset map to the Philippines" title="Reset map to the Philippines">⌖</button>
+    </div>
+
+    <main class="workspace">
+      <section class="page page-overview active" id="page-overview" data-title="Home" aria-labelledby="overviewTitle">
+        <div class="floating-panel overview-panel">
+          <div class="panel-topline"><span class="eyebrow">BAGYO WEATHER INFORMATION SYSTEM</span><span class="version-tag">DATA CONNECTORS · 0.8</span></div>
+          <h1 id="overviewTitle">The Philippine <em>weather desk.</em></h1>
+          <p class="panel-intro">Storm monitoring and atmospheric analysis, built by IOAS.</p>
+          <div class="quick-metrics">
+            <div class="quick-metric"><span>ACTIVE CYCLONES</span><strong id="activeCycloneCount">—</strong><small>Official bulletin review required</small></div>
+            <div class="quick-metric"><span>DETECTED STORM CELLS</span><strong id="detectedCellCount">—</strong><small>Automated cell detection not connected</small></div>
+            <div class="quick-metric"><span>MODEL PRECIPITATION</span><strong id="weatherPrecipMetric">— <i>mm</i></strong><small>Current model time step · selected point</small></div>
+          </div>
+          <div class="point-weather-card">
+            <div class="weather-card-heading">
+              <div><span class="eyebrow">POINT WEATHER · OPEN-METEO</span><strong id="weatherCondition">Select a point on the map</strong></div>
+              <span class="data-state" id="weatherStatus" data-state="neutral">AWAITING MAP SELECTION</span>
+            </div>
+            <div class="weather-location-row"><strong id="weatherLocation">No point selected</strong><span id="weatherRequestedCoordinates">—</span></div>
+            <div class="weather-value-grid">
+              <div><span>TEMPERATURE</span><strong id="weatherTemperature">—</strong></div>
+              <div><span>WIND · 10 M</span><strong id="weatherWind">—</strong></div>
+              <div><span>HUMIDITY</span><strong id="weatherHumidity">—</strong></div>
+              <div><span>SEA-LEVEL PRESSURE</span><strong id="weatherPressure">—</strong></div>
+              <div><span>CLOUD COVER</span><strong id="weatherCloud">—</strong></div>
+              <div><span>GUSTS · 10 M</span><strong id="weatherGusts">—</strong></div>
+              <div><span>PRECIPITATION · CURRENT STEP</span><strong id="weatherPrecip">—</strong></div>
+              <div><span>NEXT 6-HOUR ACCUMULATION</span><strong id="weatherSixHourRain">—</strong></div>
+            </div>
+            <div class="weather-card-footer"><span id="weatherCoordinates">Grid coordinates: —</span><span id="weatherModelTime">Valid time: —</span><button id="refreshWeather" type="button" class="quiet-action">Refresh point</button></div>
+            <p class="panel-footnote" id="weatherModelNote">Select a point on the map to request model-derived conditions. No storm location is inferred from this weather feed.</p>
+            <p class="source-credit">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · CC BY 4.0 · <span id="weatherFetchedAt">Not yet retrieved</span></p>
+          </div>
+          <div class="panel-rule"></div>
+          <div class="panel-bottom-row">
+            <div><span class="eyebrow">MONITORING AREA</span><strong>Philippines &amp; surrounding waters</strong></div>
+            <span class="data-state">NO LIVE DATA</span>
+          </div>
+          <p class="panel-footnote">Geographic basemap only. No storm positions or meteorological values are being displayed.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-cyclones" data-title="Tropical cyclones" aria-labelledby="cyclonesTitle">
+        <div class="floating-panel data-panel">
+          <div class="panel-topline"><span class="eyebrow">TC-TRACK · TROPICAL SYSTEMS</span><span class="data-state">SOURCE LINKS ONLY</span></div>
+          <h2 id="cyclonesTitle">Tropical cyclones</h2>
+          <p class="panel-intro">Official positions, movement history, intensity changes, and forecast tracks.</p>
+          <div class="empty-module"><span class="empty-glyph">◉</span><strong>No verified cyclone records</strong><p>Connect and validate an agency data feed before displaying a storm location.</p></div>
+          <div class="panel-rule"></div>
+          <div class="detail-list">
+            <div><span>Official storm name</span><b>—</b></div>
+            <div><span>Current position</span><b>—</b></div>
+            <div><span>Maximum sustained wind</span><b>—</b></div>
+            <div><span>Central pressure</span><b>—</b></div>
+            <div><span>Movement / speed</span><b>—</b></div>
+            <div><span>Intensity tendency</span><b>—</b></div>
+            <div><span>Latest observation</span><b>—</b></div>
+          </div>
+          <p class="panel-footnote">Observed positions and official forecast positions will be stored and drawn separately. BAGWIS does not currently parse live cyclone positions into map markers.</p>
+          <div class="source-link-group">
+            <span class="eyebrow">OFFICIAL / REFERENCE SOURCES</span>
+            <a class="source-button" href="https://bagong.pagasa.dost.gov.ph/tropical-cyclone-bulletin-iframe" target="_blank" rel="noopener">Open PAGASA tropical cyclone bulletin ↗</a>
+            <a class="source-button" href="https://www.jma.go.jp/jma/jma-eng/jma-center/rsmc-hp-pub-eg/RSMC_HP.htm" target="_blank" rel="noopener">Open JMA RSMC Tokyo cyclone information ↗</a>
+            <p class="source-disclaimer">JMA regional information supports analysis but is not a substitute for official Philippine warnings. PAGASA remains the Philippine warning authority.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-thunderstorms" data-title="Thunderstorms" aria-labelledby="thunderstormsTitle">
+        <div class="floating-panel data-panel">
+          <div class="panel-topline"><span class="eyebrow">CONVECT-TRACK · RADAR CELLS</span><span class="data-state">DETECTION INACTIVE</span></div>
+          <h2 id="thunderstormsTitle">Thunderstorm cells</h2>
+          <p class="panel-intro">Radar-derived cell identification, movement estimates, and precipitation analysis.</p>
+          <div class="quick-metrics compact-metrics">
+            <div class="quick-metric"><span>DETECTED CELLS</span><strong>—</strong><small>No radar input</small></div>
+            <div class="quick-metric"><span>MAX REFLECTIVITY</span><strong>— <i>dBZ</i></strong><small>Not measured</small></div>
+            <div class="quick-metric"><span>RAINFALL RATE</span><strong>— <i>mm/h</i></strong><small>Not estimated</small></div>
+          </div>
+          <div class="empty-module"><span class="empty-glyph">ϟ</span><strong>No radar-derived storm cells</strong><p>Cell centroids, reflectivity, motion vectors, and rainfall estimates require timestamped radar observations.</p></div>
+          <p class="panel-footnote">Satellite cloud signatures may support analysis, but will not be presented as radar-confirmed cells. RainViewer radar imagery is available in the Radar tab; individual cell detection is not implemented yet.</p>
+          <a class="source-button inline-source" href="https://www.rainviewer.com/" target="_blank" rel="noopener">Radar imagery source: RainViewer ↗</a>
+        </div>
+      </section>
+
+      <section class="page" id="page-radar" data-title="Radar" aria-labelledby="radarTitle">
+        <div class="floating-panel data-panel">
+          <div class="panel-topline"><span class="eyebrow">REMOTE SENSING · PRECIPITATION</span><span class="data-state">NO RADAR FEED</span></div>
+          <h2 id="radarTitle">Radar viewer</h2>
+          <p class="panel-intro">Reflectivity imagery and radar-derived storm structure.</p>
+          <div class="radar-control-card">
+            <div class="radar-status-row"><strong id="radarStatus" data-state="neutral">RADAR TIMELINE NOT LOADED</strong><button id="loadRadar" type="button" class="quiet-action">Refresh timeline</button></div>
+            <div class="radar-preview-note"><span class="radar-swatch" aria-hidden="true"></span><div><strong>Composite radar reflectivity</strong><small>Past radar frames only · provider coverage varies by location</small></div></div>
+            <div class="radar-frame-meta"><span>Selected frame</span><strong id="radarFrameTime">—</strong></div>
+            <input id="radarFrameRange" class="radar-range" type="range" min="0" max="0" value="0" disabled aria-label="Select radar time frame">
+            <div class="radar-control-bottom"><span id="radarFrameCounter">NO FRAMES</span><button id="toggleRadarLayer" type="button" class="solid-action" disabled>Show radar on map</button></div>
+            <p class="panel-footnote" id="radarGeneratedAt">Radar timeline has not been requested.</p>
+            <p class="source-credit">Weather radar imagery by <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>. Free access is for personal, educational, and small community use; attribution is required.</p>
+          </div>
+          <div class="detail-list">
+            <div><span>Product</span><b>Composite radar reflectivity tiles</b></div>
+            <div><span>Available timeline</span><b>Up to 2 hours, 10-minute steps</b></div>
+            <div><span>Maximum native zoom</span><b>7</b></div>
+            <div><span>Cell detection</span><b>Not implemented</b></div>
+            <div><span>Rainfall-rate conversion</span><b>Not implemented</b></div>
+          </div>
+          <p class="panel-footnote">A blank radar tile means the provider may have no scan coverage for that area; it does not prove that no rain is occurring. The displayed timestamp is the provider frame-generation time, not necessarily the exact scan time. Reflectivity (dBZ) is not the same as rainfall rate (mm/h).</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-satellite" data-title="Satellite" aria-labelledby="satelliteTitle">
+        <div class="floating-panel data-panel">
+          <div class="panel-topline"><span class="eyebrow">REMOTE SENSING · CLOUD ANALYSIS</span><span class="data-state">JMA VIEWER LINKED</span></div>
+          <h2 id="satelliteTitle">Satellite viewer</h2>
+          <p class="panel-intro">Cloud structure, convective signatures, and large-scale atmospheric monitoring.</p>
+          <div class="satellite-source-card">
+            <span class="eyebrow">JMA HIMAWARI-8/9 · REAL-TIME VIEWER</span>
+            <h3>Satellite imagery for the western Pacific</h3>
+            <p>Open JMA's real-time satellite viewer and select <strong>Southeast Asia 2</strong> for a region spanning 105°E–140°E and 0°–30°N, which includes the Philippines.</p>
+            <a class="solid-action source-button" href="https://www.data.jma.go.jp/mscweb/data/himawari/sat_img.php" target="_blank" rel="noopener">Open JMA Himawari viewer ↗</a>
+            <a class="source-button" href="https://www.jma.go.jp/bosai/map.html#contents=himawari&lang=en" target="_blank" rel="noopener">Open JMA interactive satellite map ↗</a>
+          </div>
+          <div class="detail-list">
+            <div><span>Satellite</span><b>Himawari-9 (Himawari-8 backup)</b></div>
+            <div><span>Regional product cadence</span><b>As frequent as 2.5 minutes for listed regions</b></div>
+            <div><span>Full-disk cadence</span><b>10 minutes</b></div>
+            <div><span>Imagery channels</span><b>Visible, infrared, water vapor and RGB products</b></div>
+            <div><span>Embedded image feed</span><b>Not connected; official viewer opens separately</b></div>
+          </div>
+          <p class="source-credit">Himawari imagery: JMA, distributed openly through NOAA's Open Data program. Attribution is required; do not imply agency endorsement. <a href="https://registry.opendata.aws/noaa-himawari/" target="_blank" rel="noopener">Dataset information ↗</a></p>
+          <p class="panel-footnote">Satellite imagery can reveal cloud-top structure and development; it does not directly measure surface rainfall at every location.</p>
+        </div>
+      </section>
+
+      <section class="page" id="page-analytics" data-title="Analysis" aria-labelledby="analyticsTitle">
+        <div class="floating-panel data-panel">
+          <div class="panel-topline"><span class="eyebrow">METEOROLOGICAL RESEARCH</span><span class="data-state">MODEL DATA ON POINT SELECT</span></div>
+          <h2 id="analyticsTitle">Environmental analysis</h2>
+          <p class="panel-intro">Atmospheric and oceanic parameters with source-aware confidence labels.</p>
+          <div class="analysis-point-meta">Selected query point: <strong id="analysisPoint">—</strong> · Valid time: <strong id="analysisValidTime">—</strong></div>
+          <div class="detail-list analysis-list">
+            <div><span>Relative humidity · 2 m</span><b id="analysisHumidity">—</b></div>
+            <div><span>Total cloud cover</span><b id="analysisCloud">—</b></div>
+            <div><span>Mean sea-level pressure</span><b id="analysisPressure">—</b></div>
+            <div><span>Wind · 10 m</span><b id="analysisWind">—</b></div>
+            <div><span>Precipitation · current model step</span><b id="analysisPrecip">—</b></div>
+            <div><span>Convective available potential energy</span><b id="analysisCape">—</b></div>
+            <div><span>Sea-surface temperature</span><b>Unavailable in this connected feed</b></div>
+            <div><span>Vertical wind shear</span><b>Not calculated</b></div>
+          </div>
+          <div class="panel-rule"></div>
+          <div class="source-note"><strong>DATA PROVENANCE</strong><p>Every value must retain its provider, valid time, spatial resolution, processing method, and uncertainty where available.</p></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-archive" data-title="Archive" aria-labelledby="archiveTitle">
+        <div class="floating-panel data-panel">
+          <div class="panel-topline"><span class="eyebrow">HISTORICAL RECORDS</span><span class="data-state">NO DATA IMPORTED</span></div>
+          <h2 id="archiveTitle">Storm archive</h2>
+          <p class="panel-intro">Source-attributed records of tropical cyclones and radar-derived convective events.</p>
+          <label class="archive-filter"><span>RECORD TYPE</span><select id="archiveType"><option value="all">All records</option><option value="cyclone">Tropical cyclones</option><option value="convective">Convective systems</option></select></label>
+          <label class="archive-filter"><span>YEAR</span><select id="archiveYear"><option value="all">All years</option></select></label>
+          <div class="empty-module archive-empty"><span class="empty-glyph">▤</span><strong>No historical records imported</strong><p>Archived events will appear after their original source metadata has been retained.</p></div>
+          <p class="panel-footnote">BAGWIS internal IDs will not replace official storm names or agency identifiers. IBTrACS is a historical / best-track archive, updated three times weekly; it is not a real-time warning feed.</p>
+          <div class="source-link-group">
+            <span class="eyebrow">HISTORICAL CYCLONE DATA</span>
+            <a class="source-button" href="https://www.ncei.noaa.gov/products/international-best-track-archive" target="_blank" rel="noopener">NOAA IBTrACS dataset and documentation ↗</a>
+            <a class="source-button" href="https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ACTIVE.list.v04r01.csv" target="_blank" rel="noopener">NOAA IBTrACS ACTIVE subset · CSV ↗</a>
+            <a class="source-button" href="https://www.jma.go.jp/jma/jma-eng/jma-center/rsmc-hp-pub-eg/trackarchives.html" target="_blank" rel="noopener">JMA RSMC best-track archive ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="page page-about" id="page-about" data-title="About BAGWIS" aria-labelledby="aboutTitle">
+        <div class="floating-panel about-panel">
+          <div class="panel-topline"><span class="eyebrow">IOAS · ORGANIZATION &amp; PLATFORM</span><span class="version-tag">ABOUT BAGWIS</span></div>
+          <figure class="about-banner-frame">
+            <img class="about-banner" src="assets/ioas-youth-banner.webp" alt="Independent Organization of Atmospheric Studies — Youth Members 2026" loading="lazy" decoding="async">
+          </figure>
+
+          <div class="about-brand-lockup">
+            <div class="about-wordmark">BAGWIS</div>
+            <div class="about-full-name">Bagyo Weather Information System</div>
+            <p>Developed by the <strong>Independent Organization of Atmospheric Studies (IOAS)</strong>.</p>
+          </div>
+
+          <div class="panel-rule"></div>
+          <div class="about-section-heading">
+            <span class="eyebrow">A MESSAGE FROM IOAS</span>
+            <h2 id="aboutTitle">A commitment to <em>understanding the skies.</em></h2>
+          </div>
+
+          <div class="leadership-message">
+            <p>Understanding the atmosphere is not simply about predicting what happens next. It is about observing, learning, and understanding the processes that shape our weather.</p>
+            <p>BAGWIS represents our commitment to making meteorological information more accessible, transparent, and understandable.</p>
+            <p>Through scientific observation, technological development, and continuous learning, we aim to contribute to a community that is better informed about the weather systems affecting our country.</p>
+            <p>We recognize that meteorology requires accuracy, responsibility, and constant improvement. We intend to uphold these principles in everything we develop.</p>
+            <p>The skies have much to teach us. We are here to study them, one observation at a time.</p>
+          </div>
+
+          <div class="about-signoff">
+            <span class="about-sincerely">Sincerely,</span>
+            <div class="signatory-grid">
+              <div class="signatory">
+                <strong>Jan Ray</strong>
+                <span>Head Operator · Visayas Lead</span>
+              </div>
+              <div class="signatory">
+                <strong>Daniel Justine</strong>
+                <span>Founder of IOAS</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-rule"></div>
+          <div class="about-platform-note">
+            <span class="eyebrow">ABOUT THE PLATFORM</span>
+            <p>BAGWIS is being developed to monitor tropical cyclones and thunderstorms using meteorological observations, radar, and satellite information. Reported values will be identified as observed, estimated, or forecast, with source and timestamp information wherever available.</p>
+            <p class="panel-footnote">BAGWIS is an IOAS-developed information platform. It does not replace official warnings or advisories issued by PAGASA or other responsible meteorological agencies.</p>
+          </div>
+
+          <div class="panel-rule"></div>
+          <section class="about-data-sources" aria-labelledby="dataSourcesTitle">
+            <span class="eyebrow">DATA PROVIDERS &amp; ATTRIBUTION</span>
+            <h2 id="dataSourcesTitle">Connected and reference sources.</h2>
+            <div class="source-list">
+              <div><strong>Open-Meteo</strong><span>Model-based point weather and short-range forecast · no API key · CC BY 4.0 attribution required.</span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Provider ↗</a></div>
+              <div><strong>CARTO Basemaps</strong><span>Light grayscale geographic basemap · browser-side restricted basemap key · OpenStreetMap and CARTO attribution displayed.</span><a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener">Basemap key and terms ↗</a></div>
+              <div><strong>RainViewer</strong><span>Past composite radar tiles · no API key · personal, educational, and small community use; attribution required.</span><a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">API terms ↗</a></div>
+              <div><strong>JMA Himawari</strong><span>Official real-time satellite viewer linked externally; imagery is not yet ingested or displayed inside BAGWIS.</span><a href="https://www.data.jma.go.jp/mscweb/data/himawari/sat_img.php" target="_blank" rel="noopener">Satellite viewer ↗</a></div>
+              <div><strong>PAGASA</strong><span>Official Philippine tropical cyclone bulletins and warnings; currently linked for manual review, not automatically parsed.</span><a href="https://bagong.pagasa.dost.gov.ph/tropical-cyclone-bulletin-iframe" target="_blank" rel="noopener">Bulletin ↗</a></div>
+              <div><strong>NOAA IBTrACS</strong><span>Global best-track archive for historical cyclone analysis; not an operational live feed. It is updated three times weekly.</span><a href="https://www.ncei.noaa.gov/products/international-best-track-archive" target="_blank" rel="noopener">Dataset ↗</a></div>
+            </div>
+          </section>
+
+          <div class="panel-rule"></div>
+          <section class="about-copyright" aria-labelledby="aboutCopyrightTitle">
+            <span class="eyebrow">PROJECT RIGHTS &amp; RESPONSIBLE USE</span>
+            <h2 id="aboutCopyrightTitle">Copyright &amp; <em>project use.</em></h2>
+            <div id="copyrightAboutMount" class="copyright-about-content"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="map-caption"><span class="caption-dot" aria-hidden="true"></span>PHILIPPINE REGION <i>/</i> CLICK MAP FOR MODEL WEATHER</div>
+  </div>
+
+  <!-- Copyright notice appears after the IOAS opening and before the map is usable. -->
+  <section class="copyright-gate" id="copyrightGate" role="dialog" aria-modal="true" aria-labelledby="copyrightGateTitle">
+    <div class="copyright-backdrop" aria-hidden="true"></div>
+    <div class="copyright-card">
+      <header class="copyright-header">
+        <div class="copyright-brand-mark" aria-hidden="true">B</div>
+        <div>
+          <span class="copyright-kicker">BAGWIS · IOAS</span>
+          <h1 id="copyrightGateTitle">COPYRIGHT <em>&amp; use notice</em></h1>
+          <p>Before entering the weather desk, please review the project ownership and use information.</p>
+        </div>
+        <span class="copyright-year">2026</span>
+      </header>
+
+      <section class="copyright-scroll" id="copyrightGateContent" tabindex="0" aria-label="Scrollable copyright and project use notice">
+        <div class="copyright-notice-body">
+          <p class="copyright-lede"><strong>© 2026 Independent Organization of Atmospheric Studies (IOAS).</strong> All rights reserved in original BAGWIS materials owned by or lawfully controlled by IOAS.</p>
+
+          <section>
+            <h2>01 / Who the project belongs to</h2>
+            <p><strong>BAGWIS — Bagyo Weather Information System</strong> is an IOAS project. IOAS is the project organization and maintainer identified on this website. This notice applies to original BAGWIS materials to the extent those materials are owned by, assigned to, or used with permission by IOAS.</p>
+            <p>Original contributions may remain the property of their respective authors or rights holders unless a valid agreement provides otherwise. This notice does not claim ownership over work that belongs to an individual contributor or another party.</p>
+          </section>
+
+          <section>
+            <h2>02 / What may be protected</h2>
+            <p>Depending on authorship, ownership, applicable licences, and the law, protected project materials may include original source code, written descriptions, interface graphics, page layouts as expressed in original design elements, documentation, and IOAS branding assets supplied for BAGWIS.</p>
+            <p>The BAGWIS project name and IOAS identity are used to identify this project and its organization. Any rights in names, logos, photographs, banners, or other assets belong to their respective rights holders. Nothing here transfers ownership of an asset to a visitor.</p>
+          </section>
+
+          <section>
+            <h2>03 / Copying, reposting, or redistributing</h2>
+            <p>Please do not copy, republish, redistribute, sell, or adapt original BAGWIS code, written material, graphics, branding, or other protected expression as though it were your own, or use it outside the permission or licence that applies.</p>
+            <p>Where a use appears to infringe rights controlled by IOAS, the organization may ask for proper attribution, permission, correction, or removal. It may also submit a complaint or takedown request to a hosting platform, or consider remedies available under applicable law. Depending on the facts and the law, remedies may include an order to stop the infringing use or a claim for damages. No particular outcome is automatic; legal questions depend on the specific work, rights holder, use, evidence, and applicable exceptions.</p>
+          </section>
+
+          <section>
+            <h2>04 / Inspiration is welcome</h2>
+            <p><strong>Taking inspiration from BAGWIS is welcome.</strong> You may learn from its purpose, discuss its approach, link to the public project, or create an independent weather platform inspired by the general idea of accessible storm information.</p>
+            <p>Please make your own implementation: write your own code and text, create your own graphics and interface details, and use your own name and identity. Inspiration does not require copying BAGWIS's original assets or presenting another project's work as your own. Acknowledging BAGWIS and IOAS when discussing the inspiration is appreciated.</p>
+          </section>
+
+          <section>
+            <h2>05 / Third-party data, software, and map material</h2>
+            <p>Third-party libraries, map tiles, geographic data, weather observations, satellite products, radar products, agency names, and agency materials are not automatically owned by IOAS. They remain subject to the terms, attribution requirements, and usage conditions set by their respective providers.</p>
+            <p>References to PAGASA, JMA, NOAA, OpenStreetMap, CARTO, Leaflet, or other providers identify technologies or data sources where used. They do not imply endorsement, partnership, or ownership by IOAS. Users should consult the applicable provider terms before reusing source data or materials.</p>
+          </section>
+
+          <section>
+            <h2>06 / Exceptions and fair use</h2>
+            <p>This notice does not remove rights or exceptions provided by law. Some quotation, criticism, review, research, educational, or other uses may be permitted depending on the circumstances and applicable legal rules. Whether a particular use is permitted must be assessed on its own facts.</p>
+            <p>In the Philippines, copyright is addressed by the Intellectual Property Code (Republic Act No. 8293), as amended. Copyright protection and available remedies depend on the work and the rights actually held; this page is a project notice, not legal advice. For general reference, see the <a href="https://www.ipophil.gov.ph/help-and-support/copyright/" target="_blank" rel="noopener">IPOPHL copyright FAQs</a> and the <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/4371" target="_blank" rel="noopener">Intellectual Property Code</a>.</p>
+          </section>
+
+          <section>
+            <h2>07 / Permission and contact</h2>
+            <p>For permission to reuse original BAGWIS materials, seek written authorization from IOAS through its official communication channels. Permission for third-party material must be obtained from that material's own rights holder or provider.</p>
+          </section>
+
+          <div class="copyright-closing">
+            <strong>Study the skies. Respect the work.</strong>
+            <span>© 2026 IOAS · BAGWIS — Bagyo Weather Information System</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="copyright-footer">
+        <span>Third-party data, libraries, maps, and imagery remain subject to their providers' licences and attribution requirements.</span>
+        <button id="continueToBagwis" type="button">I understand — continue <span aria-hidden="true">↗</span></button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Copyright gate logic is independent of the mapping and weather scripts. -->
+  <script src="js/copyright-gate.js"></script>
+  <script src="js/intro.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+  <script defer src="js/data-services.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

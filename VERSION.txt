@@ -1,0 +1,4 @@
+BAGWIS v0.8.2
+CARTO Basemaps key integrated
+Copyright gate markup and Continue action repaired
+Data connectors: Open-Meteo and RainViewer
