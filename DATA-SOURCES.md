@@ -62,3 +62,8 @@ Last reviewed: 23 December 2026
 - Authentication: CARTO Basemaps key configured in `js/config.js` and appended as `?key=` to the tile URL. This key is client-visible by design; restrict allowed referrer hosts in CARTO's dashboard. Do not put private server credentials in frontend code.
 - Attribution: OpenStreetMap contributors and CARTO attribution are shown in the map.
 - Official key and terms: https://carto.com/basemaps/apikey/ and https://carto.com/legal/basemap-terms/
+
+
+## v0.9.0 user preferences
+
+BAGWIS settings are stored locally in the visitor browser using localStorage. Theme, layout, text, map rendering, animation, and display-unit preferences do not require sending personal settings to data providers.

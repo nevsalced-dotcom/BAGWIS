@@ -29,6 +29,8 @@
   }
 
   async function getPointWeather(latitude, longitude, options = {}) {
+    const { signal, unitSystem = 'metric' } = options;
+    const imperial = unitSystem === 'imperial';
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
       throw new TypeError('A valid latitude and longitude are required.');
     }
@@ -51,11 +53,12 @@
       ].join(','),
       forecast_hours: '12',
       timezone: 'Asia/Manila',
-      wind_speed_unit: 'kmh',
-      temperature_unit: 'celsius'
+      wind_speed_unit: imperial ? 'mph' : 'kmh',
+      temperature_unit: imperial ? 'fahrenheit' : 'celsius',
+      precipitation_unit: imperial ? 'inch' : 'mm'
     });
 
-    const data = await fetchJson(`${OPEN_METEO_ENDPOINT}?${params.toString()}`, options);
+    const data = await fetchJson(`${OPEN_METEO_ENDPOINT}?${params.toString()}`, { signal });
     if (!data || !data.current || !data.hourly || !Array.isArray(data.hourly.time)) {
       throw new Error('Open-Meteo returned an incomplete weather response.');
     }

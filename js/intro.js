@@ -9,7 +9,10 @@
 
   let finished = false;
   const timers = [];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const preferences = window.BAGWISSettings?.read?.() || {};
+  const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = preferences.animationsEnabled === false || preferences.motionMode === 'reduced' || (preferences.motionMode !== 'full' && systemReducedMotion);
+  const speedFactor = 100 / (Number(preferences.animationSpeed) || 100);
   const schedule = (callback, delay) => timers.push(window.setTimeout(callback, delay));
 
   // Ensure the IOAS banner is visible even if the map library or its CDN is unavailable.
@@ -38,8 +41,8 @@
     const swapIndex = Math.floor(Math.random() * (index + 1));
     [order[index], order[swapIndex]] = [order[swapIndex], order[index]];
   }
-  const maxStagger = reducedMotion ? 180 : 1500;
-  const tileDuration = reducedMotion ? 240 : 1200;
+  const maxStagger = reducedMotion ? 70 : Math.round((Number(preferences.tileStagger) || 1.5) * 1000 * speedFactor);
+  const tileDuration = reducedMotion ? 120 : Math.round((Number(preferences.tileDuration) || 1.2) * 1000 * speedFactor);
   const delays = new Array(tileCount);
   order.forEach((tileIndex, rank) => {
     delays[tileIndex] = Math.round((rank / tileCount) * maxStagger);
@@ -56,8 +59,10 @@
   // Give the banner time to become fully visible before transitioning away.
   // The normal sequence is intentionally deliberate: long banner reveal,
   // slightly quicker navy transition, readable message, then slower tiles.
-  const bannerHold = reducedMotion ? 1100 : 5900;
-  const messageHold = reducedMotion ? 1200 : 3600;
+  const introFade = Number(preferences.introFade) || 4.2;
+  const requestedHold = Number(preferences.introHold) || 5.9;
+  const bannerHold = reducedMotion ? 420 : Math.round(Math.max(requestedHold * 1000, introFade * 1000 + 700) * speedFactor);
+  const messageHold = reducedMotion ? 520 : Math.round(3600 * speedFactor);
   const mosaicStart = bannerHold + messageHold;
   const finishAt = mosaicStart + maxStagger + tileDuration + 140;
 

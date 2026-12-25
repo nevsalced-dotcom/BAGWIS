@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -8,12 +8,14 @@
   <meta name="description" content="BAGWIS — Bagyo Weather Information System, a storm monitoring and meteorological analysis platform developed by IOAS.">
   <title>BAGWIS — Bagyo Weather Information System</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script src="js/settings-bootstrap.js"></script>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" media="print" onload="this.media='all'">
 </head>
 <body>
   <!-- IOAS opening sequence. The image is a user-provided IOAS banner. -->
-  <section class="intro phase-photo" id="intro" aria-label="BAGWIS opening sequence">
+  <div class="intro phase-photo" id="intro" aria-label="BAGWIS opening sequence">
     <div class="intro-photo" aria-hidden="true">
       <img class="intro-image" src="assets/ioas-youth-banner.webp" alt="IOAS — Youth Members 2026 banner" fetchpriority="high" decoding="async">
     </div>
@@ -28,11 +30,120 @@
     </div>
     <button class="skip-intro" id="skipIntro" type="button">Skip intro <span aria-hidden="true">↗</span></button>
     <div class="intro-mosaic" id="introMosaic" aria-hidden="true"></div>
-  </section>
+  </div>
 
   <div class="app-shell is-copyright-locked" id="appShell" inert aria-hidden="true">
-    <section id="overviewMap" class="map-canvas" aria-label="Interactive geographic map centered on the Philippines"></section>
+    <div id="overviewMap" class="map-canvas" aria-label="Interactive geographic map centered on the Philippines"></div>
     <div class="map-wash" aria-hidden="true"></div>
+
+    <button class="settings-trigger" id="settingsToggle" type="button" aria-label="Open BAGWIS settings" aria-controls="settingsDrawer" aria-expanded="false" title="Settings">
+      <span class="settings-trigger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <button class="settings-backdrop" id="settingsBackdrop" type="button" aria-label="Close settings" hidden></button>
+    <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert hidden>
+      <header class="settings-header">
+        <div class="settings-header-copy">
+          <span class="settings-kicker">BAGWIS / CONTROL ROOM</span>
+          <h2 id="settingsTitle">Settings <em>&amp; appearance</em></h2>
+          <p>Adjust the workspace to your preference. Changes preview immediately and save on this device.</p>
+        </div>
+        <button class="settings-close" id="settingsClose" type="button" aria-label="Close settings">×</button>
+      </header>
+
+      <nav class="settings-jump-nav" aria-label="Settings sections">
+        <a href="#settings-appearance" data-settings-jump="settings-appearance">Appearance</a>
+        <a href="#settings-text" data-settings-jump="settings-text">Text</a>
+        <a href="#settings-layout" data-settings-jump="settings-layout">Layout</a>
+        <a href="#settings-map" data-settings-jump="settings-map">Map</a>
+        <a href="#settings-motion" data-settings-jump="settings-motion">Motion</a>
+        <a href="#settings-data" data-settings-jump="settings-data">Data</a>
+      </nav>
+
+      <div class="settings-scroll" id="settingsScroll">
+        <section class="settings-section" id="settings-appearance" aria-labelledby="settingsAppearanceTitle">
+          <div class="settings-section-heading"><span>01</span><div><h3 id="settingsAppearanceTitle">Appearance</h3><p>Set the overall color and surface treatment.</p></div></div>
+          <div class="settings-field">
+            <label for="setting-theme">Color theme</label>
+            <select id="setting-theme"><option value="light">Paper white</option><option value="dark">Night desk</option><option value="warm">Warm paper</option></select>
+          </div>
+          <div class="settings-field">
+            <label for="setting-accentColor">Accent color</label>
+            <div class="settings-color-row"><input id="setting-accentColor" type="color" value="#171717"><span>Used for active controls, focus states, and highlights.</span></div>
+          </div>
+          <div class="settings-field settings-range-field"><label for="setting-panelOpacity">Panel opacity <output data-output="panelOpacity">96%</output></label><input id="setting-panelOpacity" type="range" min="84" max="100" step="1"></div>
+          <div class="settings-field settings-range-field"><label for="setting-borderContrast">Border contrast <output data-output="borderContrast">70%</output></label><input id="setting-borderContrast" type="range" min="20" max="100" step="5"></div>
+          <div class="settings-switch-row"><div><strong>High-contrast interface</strong><span>Strengthen text and control boundaries.</span></div><label class="settings-switch"><input id="setting-highContrast" type="checkbox"><span aria-hidden="true"></span></label></div>
+        </section>
+
+        <section class="settings-section" id="settings-text" aria-labelledby="settingsTextTitle">
+          <div class="settings-section-heading"><span>02</span><div><h3 id="settingsTextTitle">Text &amp; accessibility</h3><p>Make labels, values, and controls easier to read.</p></div></div>
+          <div class="settings-field settings-range-field"><label for="setting-fontScale">Text size <output data-output="fontScale">100%</output></label><input id="setting-fontScale" type="range" min="85" max="130" step="5"></div>
+          <div class="settings-field"><label for="setting-fontFamily">Font style</label><select id="setting-fontFamily"><option value="system">System sans-serif</option><option value="editorial">Editorial serif</option><option value="mono">Technical monospace</option></select></div>
+          <div class="settings-field"><label for="setting-fontWeight">Text weight</label><select id="setting-fontWeight"><option value="regular">Regular</option><option value="medium">Medium</option><option value="bold">Bold</option></select></div>
+          <p class="settings-helper">High-contrast mode in Appearance also strengthens keyboard focus indicators.</p>
+        </section>
+
+        <section class="settings-section" id="settings-layout" aria-labelledby="settingsLayoutTitle">
+          <div class="settings-section-heading"><span>03</span><div><h3 id="settingsLayoutTitle">Workspace layout</h3><p>Move and resize the floating interface.</p></div></div>
+          <div class="settings-field"><label for="setting-toolbarPosition">Toolbar position</label><select id="setting-toolbarPosition"><option value="left">Top left</option><option value="center">Top center</option><option value="right">Top right</option></select></div>
+          <div class="settings-field"><label for="setting-panelPosition">Information panel side</label><select id="setting-panelPosition"><option value="left">Left</option><option value="right">Right</option></select></div>
+          <div class="settings-field"><label for="setting-panelWidth">Information panel width</label><select id="setting-panelWidth"><option value="compact">Compact</option><option value="standard">Standard</option><option value="wide">Wide</option></select></div>
+          <div class="settings-field"><label for="setting-density">Interface spacing</label><select id="setting-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>
+          <div class="settings-switch-row"><div><strong>Show toolbar labels</strong><span>Keep names beside navigation icons.</span></div><label class="settings-switch"><input id="setting-toolbarLabels" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-switch-row"><div><strong>Show connection status</strong><span>Display data connectivity and local time.</span></div><label class="settings-switch"><input id="setting-showStatus" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-switch-row"><div><strong>Show map caption</strong><span>Display the map context label at the bottom.</span></div><label class="settings-switch"><input id="setting-showMapCaption" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-switch-row"><div><strong>Show map controls</strong><span>Display zoom and reset controls.</span></div><label class="settings-switch"><input id="setting-showMapControls" type="checkbox"><span aria-hidden="true"></span></label></div>
+        </section>
+
+        <section class="settings-section" id="settings-map" aria-labelledby="settingsMapTitle">
+          <div class="settings-section-heading"><span>04</span><div><h3 id="settingsMapTitle">Map display</h3><p>Adjust the basemap tone without changing its source.</p></div></div>
+          <div class="settings-field settings-range-field"><label for="setting-mapGrayscale">Grayscale <output data-output="mapGrayscale">100%</output></label><input id="setting-mapGrayscale" type="range" min="0" max="100" step="5"></div>
+          <div class="settings-field settings-range-field"><label for="setting-mapBrightness">Map brightness <output data-output="mapBrightness">103%</output></label><input id="setting-mapBrightness" type="range" min="80" max="120" step="1"></div>
+          <div class="settings-field settings-range-field"><label for="setting-mapContrast">Map contrast <output data-output="mapContrast">96%</output></label><input id="setting-mapContrast" type="range" min="80" max="125" step="1"></div>
+          <div class="settings-field settings-range-field"><label for="setting-mapWash">Map wash <output data-output="mapWash">12%</output></label><input id="setting-mapWash" type="range" min="0" max="35" step="1"></div>
+          <div class="settings-field"><label for="setting-mapDefaultZoom">Default map zoom</label><select id="setting-mapDefaultZoom"><option value="3">Wide view</option><option value="4">Regional view</option><option value="5">Philippines overview</option><option value="6">Closer view</option><option value="7">Detailed view</option><option value="8">Maximum default detail</option></select></div>
+        </section>
+
+        <section class="settings-section" id="settings-motion" aria-labelledby="settingsMotionTitle">
+          <div class="settings-section-heading"><span>05</span><div><h3 id="settingsMotionTitle">Animations &amp; motion</h3><p>Control the drawer, page transitions, and opening sequence.</p></div></div>
+          <div class="settings-switch-row"><div><strong>Enable interface animations</strong><span>Turn animated UI transitions on or off.</span></div><label class="settings-switch"><input id="setting-animationsEnabled" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-field"><label for="setting-motionMode">Motion accessibility</label><select id="setting-motionMode"><option value="system">Follow device preference</option><option value="reduced">Reduce motion</option><option value="full">Full motion</option></select></div>
+          <div class="settings-field settings-range-field"><label for="setting-animationSpeed">Animation speed <output data-output="animationSpeed">100%</output></label><input id="setting-animationSpeed" type="range" min="60" max="160" step="5"></div>
+          <div class="settings-field"><label for="setting-animationEasing">Animation feel</label><select id="setting-animationEasing"><option value="smooth">Smooth</option><option value="soft">Soft</option><option value="snappy">Snappy</option></select></div>
+          <div class="settings-switch-row"><div><strong>Animate settings drawer</strong><span>Slide the settings panel in and out.</span></div><label class="settings-switch"><input id="setting-drawerAnimation" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-switch-row"><div><strong>Animate page changes</strong><span>Fade and move information panels between sections.</span></div><label class="settings-switch"><input id="setting-pageTransitions" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-subheading">Opening sequence · applies on next replay</div>
+          <div class="settings-field settings-range-field"><label for="setting-introFade">Banner fade-in <output data-output="introFade">4.2 s</output></label><input id="setting-introFade" type="range" min="2" max="8" step="0.2"></div>
+          <div class="settings-field settings-range-field"><label for="setting-introHold">Banner hold time <output data-output="introHold">5.9 s</output></label><input id="setting-introHold" type="range" min="2" max="10" step="0.2"></div>
+          <div class="settings-field settings-range-field"><label for="setting-tileDuration">White tile transition <output data-output="tileDuration">1.2 s</output></label><input id="setting-tileDuration" type="range" min="0.5" max="2.2" step="0.1"></div>
+          <div class="settings-field settings-range-field"><label for="setting-tileStagger">Tile reveal spread <output data-output="tileStagger">1.5 s</output></label><input id="setting-tileStagger" type="range" min="0" max="3" step="0.1"></div>
+          <button class="settings-secondary-action" id="settingsReplayIntro" type="button">↻ Replay opening sequence</button>
+        </section>
+
+        <section class="settings-section" id="settings-data" aria-labelledby="settingsDataTitle">
+          <div class="settings-section-heading"><span>06</span><div><h3 id="settingsDataTitle">Data preferences</h3><p>Choose how measurements and time are presented.</p></div></div>
+          <div class="settings-field"><label for="setting-unitSystem">Measurement units</label><select id="setting-unitSystem"><option value="metric">Metric · °C, km/h, mm</option><option value="imperial">Imperial · °F, mph, in</option></select></div>
+          <div class="settings-field"><label for="setting-clockFormat">Clock format</label><select id="setting-clockFormat"><option value="24">24-hour</option><option value="12">12-hour</option></select></div>
+          <div class="settings-switch-row"><div><strong>Automatic point-weather refresh</strong><span>Refresh the selected map point in the background.</span></div><label class="settings-switch"><input id="setting-weatherAutoRefresh" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-field"><label for="setting-weatherRefreshMinutes">Weather refresh interval</label><select id="setting-weatherRefreshMinutes"><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option><option value="120">Every 2 hours</option></select></div>
+          <div class="settings-switch-row"><div><strong>Automatic radar timeline refresh</strong><span>Update RainViewer frame availability while the Radar page is open.</span></div><label class="settings-switch"><input id="setting-radarAutoRefresh" type="checkbox"><span aria-hidden="true"></span></label></div>
+          <div class="settings-field"><label for="setting-radarRefreshMinutes">Radar refresh interval</label><select id="setting-radarRefreshMinutes"><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div>
+          <p class="settings-helper">These preferences change display formatting where the connected data service supports the selected units. Data source and observation time remain unchanged. Automatic refresh only runs for the currently selected point or while the Radar page is open.</p>
+        </section>
+
+        <section class="settings-section settings-management" aria-labelledby="settingsManagementTitle">
+          <div class="settings-section-heading"><span>07</span><div><h3 id="settingsManagementTitle">Your preferences</h3><p>Stored locally in this browser. They are not uploaded to IOAS.</p></div></div>
+          <div class="settings-management-actions">
+            <button class="settings-secondary-action" id="settingsExport" type="button">Export settings</button>
+            <button class="settings-secondary-action" id="settingsImport" type="button">Import settings</button>
+            <button class="settings-danger-action" id="settingsReset" type="button">Reset all settings</button>
+            <input id="settingsImportFile" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="settings-save-status" id="settingsSaveStatus" role="status" aria-live="polite">Preferences save automatically on this device.</p>
+        </section>
+      </div>
+      <footer class="settings-footer"><span>BAGWIS · SETTINGS</span><button type="button" class="settings-done" id="settingsDone">Done</button></footer>
+    </aside>
 
     <header class="toolbar-wrap">
       <nav class="tool-pill" aria-label="BAGWIS tools">
@@ -57,10 +168,10 @@
       <span class="status-mark" aria-hidden="true"></span>
       <span>PARTIAL DATA CONNECTIVITY</span>
       <span class="status-separator">/</span>
-      <span class="local-clock" id="localClock">--:--:-- PHT</span>
+      <time id="localClock">--:--:-- PHT</time>
     </div>
 
-    <div class="map-tools" role="group" aria-label="Map controls">
+    <div class="map-tools" aria-label="Map controls">
       <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
       <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
       <span class="map-tools-divider" aria-hidden="true"></span>
@@ -70,7 +181,7 @@
     <main class="workspace">
       <section class="page page-overview active" id="page-overview" data-title="Home" aria-labelledby="overviewTitle">
         <div class="floating-panel overview-panel">
-          <div class="panel-topline"><span class="eyebrow">BAGYO WEATHER INFORMATION SYSTEM</span><span class="version-tag">DATA CONNECTORS · 0.8</span></div>
+          <div class="panel-topline"><span class="eyebrow">BAGYO WEATHER INFORMATION SYSTEM</span><span class="version-tag">SETTINGS EDITION · 0.9</span></div>
           <h1 id="overviewTitle">The Philippine <em>weather desk.</em></h1>
           <p class="panel-intro">Storm monitoring and atmospheric analysis, built by IOAS.</p>
           <div class="quick-metrics">
@@ -326,7 +437,7 @@
         <span class="copyright-year">2026</span>
       </header>
 
-      <section class="copyright-scroll" id="copyrightGateContent" tabindex="0" aria-label="Scrollable copyright and project use notice">
+      <div class="copyright-scroll" id="copyrightGateContent" tabindex="0" aria-label="Scrollable copyright and project use notice">
         <div class="copyright-notice-body">
           <p class="copyright-lede"><strong>© 2026 Independent Organization of Atmospheric Studies (IOAS).</strong> All rights reserved in original BAGWIS materials owned by or lawfully controlled by IOAS.</p>
 
@@ -376,7 +487,7 @@
             <span>© 2026 IOAS · BAGWIS — Bagyo Weather Information System</span>
           </div>
         </div>
-      </section>
+      </div>
 
       <footer class="copyright-footer">
         <span>Third-party data, libraries, maps, and imagery remain subject to their providers' licences and attribution requirements.</span>
@@ -388,9 +499,30 @@
   <!-- Copyright gate logic is independent of the mapping and weather scripts. -->
   <script src="js/copyright-gate.js"></script>
   <script src="js/intro.js"></script>
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+  <!-- Production CARTO key is loaded first. On localhost / 127.0.0.1 only, a git-ignored
+       local config overrides it with the development key restricted to those hosts.
+       Opening this file directly from disk (file://) does NOT load the local key: CARTO
+       only accepts the local key from http://localhost or http://127.0.0.1, and the
+       basemap diagnostics in js/app.js explain that on the map. -->
+  <script src="js/config.js"></script>
+  <script>
+    (function () {
+      const host = window.location.hostname;
+      const localHost = host === 'localhost' || host === '127.0.0.1';
+      window.BAGWIS_ENV = {
+        protocol: window.location.protocol,
+        host: host,
+        localHost: localHost,
+        localConfigLoaded: false
+      };
+      if (localHost) {
+        document.write('<script src="js/config.local.js" onload="window.BAGWIS_ENV.localConfigLoaded = true"><\/script>');
+      }
+    })();
+  </script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="js/data-services.js"></script>
-  <script defer src="js/config.js"></script>
   <script defer src="js/app.js"></script>
+  <script defer src="js/settings.js"></script>
 </body>
 </html>

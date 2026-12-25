@@ -1,309 +1,176 @@
 # BAGWIS — Bagyo Weather Information System
 
-| | |
-|---|---|
-| **PROJECT** | BAGWIS — Bagyo Weather Information System |
-| **DEVELOPED BY** | IOAS — Independent Organization of Atmospheric Studies |
-| **CURRENT VERSION** | v0.8.2 — CARTO Integrated |
-| **STATUS** | Early Public Preview — Active Development |
-| **REPOSITORY** | <https://github.com/nevsalced-dotcom/BAGWIS> |
-| **LIVE APPLICATION** | <https://nevsalced-dotcom.github.io/BAGWIS/> |
+BAGWIS is an IOAS-developed web application prototype for tropical cyclone information, thunderstorm monitoring research, radar visualization, satellite imagery references, point weather analysis, and historical cyclone records.
 
-## Description
+## Build
 
-BAGWIS is a meteorological web application designed for tropical cyclone monitoring,
-thunderstorm monitoring, radar visualization, satellite analysis, and environmental
-weather information. It is a static, browser-only application developed by IOAS. It is
-an early public preview: some modules are connected to live public data services, while
-others are clearly labelled as not yet implemented.
+**UI / data connector build:** v0.9.1 — CARTO local fix (repair build)
 
-> **Official warning disclaimer.** BAGWIS is not an official warning service. It is not
-> affiliated with, endorsed by, sponsored by, or operated by PAGASA, JMA, NOAA, or any
-> other meteorological agency or data provider. For official warnings, advisories, and
-> evacuation instructions, always refer to PAGASA and your local disaster risk reduction
-> and management office. Do not make life-safety decisions based on BAGWIS.
+## What's connected in this build
 
-## What is in this build (v0.8.2)
+### Open-Meteo — point weather
 
-### Connected in the browser
+- No API key or account is required for eligible free non-commercial use.
+- The app requests model-derived current conditions and 12-hour hourly forecast values for a selected map point.
+- The default query point is a clearly labelled Metro Manila reference point. Clicking anywhere on the map requests data for that coordinate.
+- Values include temperature, relative humidity, precipitation for the current model step, cloud cover, mean sea-level pressure, 10 m wind and gusts, plus hourly precipitation and CAPE when returned.
+- This is numerical-model output, not a weather-station observation and not an official warning.
+- Open-Meteo data requires attribution under CC BY 4.0. The free API is intended for non-commercial use and fair use; check its terms before wider or commercial deployment.
 
-- **Open-Meteo — point weather.** Model-derived current conditions and hourly forecast
-  values for a selected map point. The default query point is a clearly labelled Metro
-  Manila reference point; clicking anywhere on the map requests data for that coordinate.
-  Values include temperature, relative humidity, precipitation for the current model step,
-  cloud cover, mean sea-level pressure, 10 m wind and gusts, plus hourly precipitation and
-  CAPE when returned. The feed is numerical-model output, not a weather-station observation
-  and not an official warning.
-  Provider: <https://open-meteo.com/> · Documentation: <https://open-meteo.com/en/docs>
-- **RainViewer — radar timeline and map overlay.** BAGWIS loads the provider's past radar
-  frame list (up to about two hours at 10-minute steps) and can place a selected composite
-  reflectivity tile layer over the map when the user chooses **Show radar on map**. The
-  displayed frame timestamp is the provider frame-generation time, not necessarily the
-  exact scan time. Radar reflectivity (dBZ) is not rainfall rate (mm/h), and no automatic
-  storm-cell detection or Z–R rainfall conversion is implemented.
-  Provider: <https://www.rainviewer.com/> · API documentation: <https://www.rainviewer.com/api.html>
-- **CARTO Basemaps — geographic basemap.** Light raster basemap tiles (`light_all`) with
-  OpenStreetMap and CARTO attribution shown in the map corner. The CARTO Basemaps key is a
-  browser-facing credential stored in `js/config.js`; it is visible to visitors by design
-  and must be restricted to the BAGWIS referrers in the CARTO dashboard. No private server
-  credential is used or included. Terms: <https://carto.com/basemaps/apikey/> ·
-  <https://carto.com/legal/basemap-terms/>
+Provider: https://open-meteo.com/  
+Documentation: https://open-meteo.com/en/docs
 
-### Linked as source references, not ingested
+### RainViewer — radar timeline and map overlay
 
-- **PAGASA tropical cyclone bulletin** — linked for manual review. BAGWIS does not scrape
-  or parse live bulletin data.
-- **JMA RSMC Tokyo** — linked for western North Pacific tropical cyclone analysis and
-  forecast information. It is a reference source, not a replacement for PAGASA's official
-  Philippine warnings.
-- **JMA Himawari** — its real-time viewer is linked externally. Imagery is not yet embedded
-  or programmatically ingested inside BAGWIS. The Southeast Asia 2 region covers
-  105°E–140°E and 0°–30°N, including the Philippines.
-- **NOAA IBTrACS** — linked as a global best-track archive for historical analysis. It is
-  updated three times weekly and is not a real-time warning feed.
+- No API key or registration is required for the documented public endpoint.
+- BAGWIS loads the provider's past radar frame list (up to about two hours at 10-minute steps) and can place a selected composite reflectivity tile layer over the map.
+- The displayed frame timestamp is the provider frame-generation time, not necessarily the exact observation / scan time.
+- Radar tiles are only displayed when the user chooses **Show radar on map**.
+- Coverage is not guaranteed everywhere. Empty or unavailable tiles must not be interpreted as evidence of clear weather.
+- Radar reflectivity (dBZ) is not rainfall rate (mm/h). No automatic storm-cell detection or Z–R rainfall conversion is implemented.
+- RainViewer attribution is displayed. The provider describes its free API as intended for personal, educational, and small-scale community use, with no uptime SLA; check its terms before broader deployment.
 
-### Not implemented in this build
+Provider: https://www.rainviewer.com/  
+API documentation: https://www.rainviewer.com/api.html
 
-- Automated cyclone position or forecast-track ingestion and map plotting.
-- Radar-derived thunderstorm cell detection, tracking, or rainfall-rate estimation.
-- Satellite imagery embedded in the BAGWIS map.
-- Historical archive import and filtering (the Archive controls are present but no records
-  are loaded).
-- Sea-surface temperature, vertical wind shear, and any user accounts, subscriptions, or
-  notifications.
-- Any server-side or Python backend. BAGWIS runs entirely in the visitor's browser.
+## Reference links — not parsed as live feeds in this build
+
+- **PAGASA tropical cyclone bulletin:** linked for manual review. BAGWIS does not scrape or parse live bulletin data.
+- **JMA RSMC Tokyo:** linked for western North Pacific tropical cyclone analysis and forecast information. It is a reference source, not a replacement for PAGASA's official Philippine warnings.
+- **JMA Himawari:** its real-time viewer is linked externally. Imagery is not yet embedded or programmatically ingested inside BAGWIS. The Southeast Asia 2 region covers 105°E–140°E and 0°–30°N, including the Philippines.
+- **NOAA IBTrACS:** linked as a global best-track archive for historical analysis. It is updated three times weekly and is not a real-time warning feed.
 
 ## Project structure
 
 ```text
 BAGWIS/
 ├── index.html
+├── start-local.bat
 ├── README.md
 ├── DATA-SOURCES.md
 ├── VERSION.txt
-├── .gitignore
-├── .nojekyll
 ├── assets/
 │   ├── favicon.svg
 │   └── ioas-youth-banner.webp
 ├── css/
-│   └── style.css
+│   ├── style.css
+│   └── settings.css
 └── js/
-    ├── config.js          # browser-facing CARTO Basemaps key
-    ├── copyright-gate.js  # entry notice + About-page copy
-    ├── intro.js           # IOAS opening sequence
-    ├── data-services.js   # Open-Meteo and RainViewer requests
-    └── app.js             # map, panels, weather and radar UI
+    ├── settings-bootstrap.js
+    ├── settings.js
+    ├── copyright-gate.js
+    ├── intro.js
+    ├── data-services.js
+    ├── config.js
+    ├── config.local.example.js   (template; config.local.js itself is never committed)
+    └── app.js
 ```
 
-`DATA-SOURCES.md` is the detailed data-source register, including interpretation rules
-for every connected and referenced source.
+## Run locally
 
-## Technology stack
+**Do not open `index.html` by double-clicking it.** That loads the page from `file://`, and the map will be blank because of how CARTO restricts its basemap keys (see below).
 
-- **Markup and styling:** HTML5, CSS3 (no framework; responsive layout with
-  `prefers-reduced-motion` support).
-- **Application logic:** vanilla JavaScript (ES2020-era browser features such as optional
-  chaining, `fetch`, and `AbortController`), no bundler, no build step.
-- **Map library:** Leaflet 1.9.4, loaded from unpkg with Subresource Integrity hashes.
-- **Basemap:** CARTO Basemaps raster tiles with OpenStreetMap data, subject to CARTO's and
-  OpenStreetMap's terms and attribution requirements.
-- **Weather and radar APIs:** Open-Meteo Forecast API and RainViewer Weather Maps API,
-  called directly from the browser.
-- **Hosting:** GitHub Pages (static files only, branch `main`, directory `/`).
-- **Local development only:** any static file server, such as Python's
-  `http.server` or `npx serve`. Python is never required at runtime or on GitHub Pages.
+1. Make sure `js/config.local.js` exists and holds the CARTO key restricted to `localhost` and `127.0.0.1`. If it is missing, copy `js/config.local.example.js` to `js/config.local.js` and add that key. Never commit `js/config.local.js` (it is already in `.gitignore`).
+2. Double-click **`start-local.bat`** in this folder. It starts a static server for this folder on port 8000 and opens the browser at `http://localhost:8000/`. Keep the minimized "BAGWIS local server" window open while testing; close it to stop the server.
 
-## Installation and local development
+Manual equivalent, from this folder:
 
-There is nothing to install or build: BAGWIS is a static site. A working internet
-connection is required at runtime for the Leaflet CDN, CARTO basemap tiles, and the
-Open-Meteo and RainViewer requests.
-
-### Option A — serve locally (recommended)
-
-1. Clone the repository (or download the source archive):
-
-   ```bash
-   git clone https://github.com/nevsalced-dotcom/BAGWIS.git
-   cd BAGWIS
-   ```
-
-2. Start any static file server from the repository root, for example:
-
-   ```bash
-   python -m http.server 8000 --bind 127.0.0.1
-   ```
-
-   or, with Node.js:
-
-   ```bash
-   npx serve -l 8000 .
-   ```
-
-   `python -m http.server` is used here only as a convenient local static file server.
-   GitHub Pages does not execute Python, and no Python backend exists in this project.
-
-3. Open <http://localhost:8000/>. The page also works under a subdirectory path such as
-   `http://localhost:8000/BAGWIS/`, matching the GitHub Pages deployment style.
-
-### Option B — open the file directly
-
-You can open `index.html` in a modern browser without a server. Serving over HTTP is
-recommended because some browsers restrict certain web features on `file://` origins.
-
-### Editing the CARTO basemap key
-
-The browser-facing CARTO Basemaps key lives in `js/config.js`:
-
-```js
-window.BAGWIS_CONFIG = Object.freeze({
-  CARTO_BASEMAP_KEY: '<your-carto-basemaps-key>'
-});
+```bash
+python -m http.server 8000
 ```
 
-Keep the key limited in the CARTO dashboard to the BAGWIS referrers (the GitHub Pages
-origin and, if used, the local development origin). Never place private server
-credentials, account API keys, or tokens in this file or in any other file in this
-repository.
+Then open http://localhost:8000 or http://127.0.0.1:8000. Both work; the local key is accepted on either hostname.
 
-## Deployment — GitHub Pages
+A working internet connection is required for the map tiles and connected provider endpoints.
 
-BAGWIS is hosted as a project site at <https://nevsalced-dotcom.github.io/BAGWIS/>.
+### Why `file://` gives a blank map
 
-| Setting | Value |
-|---|---|
-| Source | Deploy from a branch |
-| Branch | `main` |
-| Directory | `/` (root) |
+CARTO basemap keys are restricted by hostname. The local key accepts only the `localhost` and `127.0.0.1` referrers; the production key accepts only `nevsalced-dotcom.github.io`. A page opened from `file://` sends no hostname referrer and has an empty hostname, so:
 
-- All asset references are relative, so the site works from the `/BAGWIS/` subdirectory
-  without a build step.
-- GitHub Pages serves static files only. It cannot run the local Python static server or
-  any other backend process.
-- No `.env` file, private configuration file, or server credential is deployed.
+- the production key is the only one loaded, and CARTO answers every tile request with **HTTP 403** (`text/plain`, "a valid, authorized API key is required");
+- even the local key would be refused from `file://`, because CARTO cannot see a `localhost` referrer there;
+- Leaflet still initializes, so the blank map can be dragged and zoomed, which makes it look like a rendering bug rather than a rejected tile request.
 
-## Data source acknowledgements
+If BAGWIS is opened from `file://`, the map now shows a notice explaining this and linking to `http://localhost:8000/` instead of failing silently.
 
-BAGWIS thanks and credits the following providers. Their products remain subject to their
-own terms, licences, and attribution requirements. Use of these sources does not imply
-any partnership, sponsorship, endorsement, or official affiliation with IOAS or BAGWIS.
+### Basemap diagnostics
 
-| Provider | Use in BAGWIS | Connection | Attribution / terms |
-|---|---|---|---|
-| **Open-Meteo** | Model-derived point weather, hourly precipitation and CAPE context | Live, browser-side | Weather data by Open-Meteo, CC BY 4.0; attribution and link shown in the UI |
-| **CARTO Basemaps** and **OpenStreetMap contributors** | Light geographic basemap tiles | Live, browser-side | OpenStreetMap and CARTO attribution shown in the map corner; CARTO Basemaps terms apply |
-| **RainViewer** | Past composite radar frame list and optional tile overlay | Live, browser-side | Visible RainViewer credit and link; free access is described by the provider as intended for personal, educational, and small-community use |
-| **JMA Himawari** (JMA, with NOAA/NESDIS and CSU/CIRA attribution as applicable) | Real-time satellite viewer reference | External link only | JMA product terms; no agency endorsement implied |
-| **PAGASA** | Official Philippine tropical cyclone bulletins and warnings | External link only | PAGASA is the Philippine warning authority |
-| **JMA RSMC Tokyo** | Western North Pacific cyclone analysis and forecast reference | External link only | JMA notes its RSMC information is not the official warning for each affected country |
-| **NOAA NCEI IBTrACS** | Historical / best-track cyclone archive | External link only | Archive updated three times weekly; not a real-time warning feed |
-| **Leaflet** | Open-source map library (BSD-2-Clause) | Loaded from unpkg | Leaflet's own licence applies to the library |
+When CARTO tiles fail, BAGWIS now:
 
-See [`DATA-SOURCES.md`](DATA-SOURCES.md) for endpoints, status, and interpretation rules.
+- shows an on-map notice with the specific cause — opened from `file://`, local key file missing, key rejected (HTTP 401/403), API-key watermark tile, rate limit (429), CARTO server error (5xx), or CARTO unreachable — plus Retry / Reload buttons;
+- logs one `console.warn` line with the same cause (never the key value);
+- logs `CARTO basemap tiles loaded ...` only when tiles really loaded, and detects CARTO's HTTP 200 API-key placeholder image (which is not a real tile);
+- exposes a read-only state object at `window.BAGWISBasemap.getState()` (`outcome`, `reason`, `httpStatus`, `tilesLoaded`, `tileErrors`, `environment`) for debugging.
 
-## Current limitations
+The tile URL follows CARTO's documented raster format, including the `{r}` retina suffix: `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=...`.
 
-- BAGWIS is in early public preview and under active development; interfaces and
-  availability may change.
-- BAGWIS is not an official warning service and does not replace PAGASA or any other
-  responsible meteorological agency.
-- Open-Meteo values are numerical-model output. They must not be labelled or treated as
-  direct surface-station observations or official warnings.
-- RainViewer imagery is a composite radar product with variable source coverage and no
-  uptime guarantee. A blank tile does not prove that no rain is occurring.
-- Thunderstorm cells are not detected, tracked, or measured in this build; no radar
-  reflectivity–rainfall conversion is performed.
-- Tropical cyclone positions, tracks, and forecasts from PAGASA, JMA, or IBTrACS are not
-  automatically parsed or drawn on the map. Agency pages open as external links.
-- Satellite imagery is not embedded in the BAGWIS map; the JMA Himawari viewer opens
-  separately.
-- Historical archive records are not imported; the Archive view is intentionally empty.
-- Sea-surface temperature and vertical wind shear are not provided by the connected feed.
-- Third-party services depend on external networks and may be unavailable, rate-limited,
-  or changed by their providers.
-- CARTO basemap availability depends on the basemap key and the referrer restrictions
-  configured for it in the CARTO dashboard.
-- The site is a static front end; there is no backend, database, user account system, or
-  server-side processing.
+## GitHub Pages
 
-## Version history
+This build is static and can be hosted on GitHub Pages. The integrated Open-Meteo and RainViewer requests are made directly by the visitor's browser and use no secret credentials. Do not add private API keys to frontend files.
 
-### v0.8.2 — CARTO Integrated
+## Important limitations
 
-- CARTO Basemaps key moved into `js/config.js` and read by `js/app.js`; the tile URL uses
-  `encodeURIComponent` and the documented OpenStreetMap and CARTO attribution links.
-- About page and `DATA-SOURCES.md` updated to describe the CARTO basemap source.
-- Copyright and use notice moved directly into `index.html`; `js/copyright-gate.js`
-  handles the Continue action independently of Leaflet and the weather scripts, and copies
-  the same notice into the About page.
-- Explicit `[hidden]` rule added for the closed copyright gate.
-- Publication preparation: minor HTML accessibility/validity fixes (semantic landmarks and
-  a non-`<time>` clock element), a small SVG favicon using the existing "B" monogram
-  (prevents a `/favicon.ico` 404), updated README, and added `.gitignore` and `.nojekyll`.
+- BAGWIS is not an official warning service and does not replace PAGASA.
+- Open-Meteo values are model-derived. They must not be labelled as direct observations.
+- RainViewer imagery is a composite radar product with variable source coverage; this build does not detect and track individual convective cells.
+- PAGASA and JMA cyclone information is linked for reference but not automatically normalized into storm markers or forecasts.
+- JMA satellite imagery currently opens in the official external viewer; it is not embedded into the BAGWIS map.
+- NOAA IBTrACS is an archive, not an operational real-time feed.
+- No private API secrets are required by the connected Open-Meteo and RainViewer feeds. The restricted CARTO Basemaps key is browser-visible by design and must remain referrer-restricted.
 
-### v0.8.1 — Copyright gate reliability fix
+## v0.9.1 — CARTO local fix (repair build)
 
-- Copyright notice text is present directly in the HTML rather than being injected by the
-  main application script.
-- The standalone `js/copyright-gate.js` controls the gate; the same notice is copied into
-  the About page when the controller loads.
+- Root cause of the still-blank map: the build was being opened directly from disk (`file:///.../BAGWIS/index.html`), not through the local server. On `file://` the local key is not loaded, no localhost referrer is sent, and CARTO rejects every tile with HTTP 403; Leaflet still pans, so the page looks like a broken map. Opening the same build through `http://localhost:8000/` or `http://127.0.0.1:8000/` renders CARTO tiles normally with the local key.
+- Added `start-local.bat`: starts the static server for this folder on port 8000 (reusing it if already running) and opens `http://localhost:8000/` in the browser.
+- Added on-map basemap diagnostics in `js/app.js` (notice + one-line console warning + `window.BAGWISBasemap.getState()`) that separate: opened from `file://`, missing `js/config.local.js`, rejected key (HTTP 401/403), CARTO's HTTP 200 API-key watermark placeholder, HTTP 404, HTTP 429, HTTP 5xx, timeout, and unreachable network. Retry and Reload actions included; the key is never printed.
+- Fixed the misleading `CARTO basemap tiles loaded.` log that previously fired even when every tile had failed.
+- Tile URL now follows CARTO's documented raster format with the optional retina suffix: `.../light_all/{z}/{x}/{y}{r}.png?key=...`.
+- Local and production keys remain separate: `js/config.js` (production, restricted to `nevsalced-dotcom.github.io`) and git-ignored `js/config.local.js` (restricted to `localhost` / `127.0.0.1`), loaded only on those two hostnames.
+- Restored the missing favicon (`assets/favicon.svg`) to remove the only 404 when served locally.
+- The on-map diagnostics notice is hidden when tiles load normally; intro, settings, IOAS banner, copyright gate, About page, Open-Meteo, RainViewer, attribution, and the grayscale map filters are unchanged.
 
-### v0.8 — Public Data Connector Build
+## v0.9.0 — Settings and personalization
 
-- Open-Meteo browser-side point weather requests.
-- RainViewer past-radar metadata and optional Leaflet overlay.
-- Reference links for PAGASA, JMA RSMC Tokyo, JMA Himawari, and NOAA IBTrACS; none are
-  machine-ingested in this build.
+- Added a circular hamburger settings control in the upper-left corner.
+- Added a blurred backdrop and sliding rectangular settings drawer.
+- Added live appearance, theme, accent color, panel opacity, border contrast, text size, font family, text weight, and high-contrast controls.
+- Added workspace layout controls for toolbar position, panel side and width, density, labels, status, map caption, and map controls.
+- Added map grayscale, brightness, contrast, and wash controls.
+- Added animation enable/disable, motion accessibility, global speed, easing, drawer and page transitions, intro fade/hold, and mosaic tile timing controls.
+- Added metric/imperial units, 12/24-hour clock, default map zoom, and configurable point-weather/radar refresh intervals.
+- Added local settings persistence, import/export, reset, and opening-sequence replay.
+- Settings are stored in the visitor's browser and are not transmitted to IOAS.
 
-## Security
 
-- No private API keys, secret tokens, `.env` files, passwords, or private server
-  credentials are included in this repository. `.gitignore` excludes `.env` files, private
-  configuration, keys, and local tooling.
-- The only credential in the client is the browser-facing CARTO Basemaps key in
-  `js/config.js`. It is sent with tile requests by design and is therefore visible to any
-  visitor. It is not a private server credential. The key must be limited in the CARTO
-  dashboard to the BAGWIS referrers (for example `https://nevsalced-dotcom.github.io/BAGWIS/*`
-  and, if used, `http://localhost:8000/*`).
-- Open-Meteo and RainViewer are called without API keys. Requests use `credentials: 'omit'`.
-- If you discover a security issue, please report it to IOAS through its official
-  communication channels rather than posting sensitive details publicly.
 
-## Copyright and use notice
+## v0.8.1 — Copyright gate reliability fix
 
-© 2026 Independent Organization of Atmospheric Studies (IOAS). All rights reserved in
-original BAGWIS materials owned by or lawfully controlled by IOAS.
+- Copyright notice text is now present directly in the HTML, rather than being injected by the main application script.
+- The Continue button is handled by a small standalone `js/copyright-gate.js` script, independent of Leaflet and weather-data scripts.
+- The same notice is copied into the About page when the gate controller loads.
+- Added an explicit `[hidden]` CSS rule so the closed gate is removed from display.
 
-BAGWIS — Bagyo Weather Information System — is an IOAS project. The full copyright and
-use notice is shown inside the application before the weather desk is entered and is
-reproduced on the About page. In summary:
 
-- Please do not copy, republish, redistribute, sell, or adapt original BAGWIS code, written
-  material, graphics, branding, or other protected expression as though it were your own,
-  or use it outside the permission or licence that applies.
-- Taking inspiration from BAGWIS is welcome; please write your own implementation and use
-  your own code, text, graphics, and identity.
-- Third-party libraries, map tiles, geographic data, weather observations, satellite and
-  radar products, agency names, and agency materials remain subject to the terms and
-  attribution requirements of their respective providers.
-- References to PAGASA, JMA, NOAA, OpenStreetMap, CARTO, Leaflet, or other providers
-  identify technologies or data sources where used; they do not imply endorsement,
-  partnership, sponsorship, or ownership by IOAS.
-- For permission to reuse original BAGWIS materials, seek written authorization from IOAS
-  through its official communication channels.
-- This notice is a project notice, not legal advice, and does not replace any rights or
-  exceptions provided by law (in the Philippines, Republic Act No. 8293, as amended).
+## v0.8.2 — CARTO basemap configuration
 
-**No open-source licence is granted for original BAGWIS materials by publishing this
-repository.** The presence of this repository in public does not grant permission to reuse
-IOAS's original work beyond applicable law.
+The CARTO Basemaps key is read from `window.BAGWIS_CONFIG.CARTO_BASEMAP_KEY` in `js/config.js` and added to the raster tile URL by `js/app.js`. CARTO Basemaps keys are intended to be sent with browser tile requests, so visitors can inspect the key in the browser. Restrict the key to the allowed development and production referrer hosts in the CARTO Basemaps dashboard. Keep private server credentials out of all frontend files.
 
-## Official warning disclaimer
+**No real keys are committed to this repository.** `js/config.js` contains the placeholder `YOUR_CARTO_BASEMAP_KEY`, `js/config.local.example.js` contains the placeholder `YOUR_LOCALHOST_RESTRICTED_CARTO_KEY`, and `js/config.local.js` (the file for a developer's own localhost-restricted key) is excluded by `.gitignore`. To run this copy, supply your own keys in those files. Never commit the real values.
 
-BAGWIS is an information and research platform developed by IOAS. It is **not** an
-official meteorological warning service and is **not** affiliated with, endorsed by, or
-operated by PAGASA, JMA, NOAA, Open-Meteo, CARTO, RainViewer, OpenStreetMap, or any other
-agency or provider. Model output, radar imagery, and linked agency pages may be delayed,
-incomplete, or inaccurate. Always consult PAGASA and local authorities for official
-weather warnings, advisories, and emergency instructions.
+The copyright gate is embedded directly in `index.html`; `js/copyright-gate.js` controls the Continue action and copies the same notice into the About page.
+
+## CARTO local development key
+
+`js/config.js` holds the placeholder value `YOUR_CARTO_BASEMAP_KEY`; replace it with your own key restricted to your production hostname. For local development, the site loads
+`js/config.local.js` only when the hostname is `localhost` or `127.0.0.1`. This local
+file is excluded by `.gitignore`; do not commit it. A template is provided as
+`js/config.local.example.js` (placeholder `YOUR_LOCALHOST_RESTRICTED_CARTO_KEY`); copy it
+to `js/config.local.js` and add your own localhost/127.0.0.1-restricted key.
+Double-click `start-local.bat`, or run
+`python -m http.server 8000` in this folder, and open `http://localhost:8000/` or
+`http://127.0.0.1:8000/`.
+
+Opening `index.html` directly from disk (`file://`) cannot show the CARTO map: CARTO's
+hostname restriction cannot be satisfied from a local file, so every tile is refused
+with HTTP 403. The page now says so on the map and links to `http://localhost:8000/`.
+

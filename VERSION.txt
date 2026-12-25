@@ -1,4 +1,1 @@
-BAGWIS v0.8.2
-CARTO Basemaps key integrated
-Copyright gate markup and Continue action repaired
-Data connectors: Open-Meteo and RainViewer
+BAGWIS v0.9.1 — CARTO local fix (repair build: file:// launch fix, basemap diagnostics, start-local.bat)
